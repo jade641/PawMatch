@@ -54,6 +54,7 @@ import {
   Btn,
   confirmAction,
   CountBadge,
+  DarkModeToggle,
   DATA_DELETION_URL,
   DogImage,
   EmptyState,
@@ -63,18 +64,18 @@ import {
   HeroIconButton,
   InfoRow,
   ListItem,
-  LogOutItem,
   Loading,
-  DarkModeToggle,
+  LogOutItem,
   openLink,
   PRIVACY_URL,
   SectionCard,
   SettingsGroup,
   SettingsProfileCard,
   showMessage,
+  SwitchAccountItem,
   Tag,
   useThemeScrollRestore,
-  VeriBadge,
+  VeriBadge
 } from "./ui";
 
 type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -1247,6 +1248,8 @@ export function VetSettings() {
             <ListItem icon={Lock} title="Privacy Policy" subtitle="How owners' documents are protected" onPress={() => openLink(PRIVACY_URL)} />
             <ListItem icon={Trash2} title="Delete Account & Data" subtitle="How to request deletion of your data" onPress={() => openLink(DATA_DELETION_URL)} last />
           </SettingsGroup>
+
+          <SwitchAccountItem onSwitch={signOut} />
 
           <LogOutItem message="You'll need to sign in again to review documents from dog owners." onLogOut={signOut} />
 

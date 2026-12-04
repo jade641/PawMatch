@@ -322,6 +322,7 @@ export type Screen =
   | "forgot-password"
   | "reset-password"
   | "verify-email"
+  | "select-role"
   | "home"
   | "match"
   | "filter"

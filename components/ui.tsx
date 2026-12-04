@@ -1,6 +1,7 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
-import { AlertCircle, ArrowLeft, ChevronRight, Eye, EyeOff, LogOut, Moon, PawPrint, ShieldCheck, Star, Sun } from "lucide-react-native";
+import { AlertCircle, ArrowLeft, ChevronRight, Eye, EyeOff, LogOut, Moon, PawPrint, ShieldCheck, Star, Sun, Users } from "lucide-react-native";
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -22,9 +23,9 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { BRAND, dropShadow, FONT, FONT_BOLD, FONT_MEDIUM, initials, shadow, T, type Tone } from "../constants/theme";
 import { useThemePreference } from "../contexts/ThemeContext";
+import * as api from "../services/api";
 
 type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number; fill?: string }>;
 
@@ -966,6 +967,60 @@ export function LogOutItem({ message, onLogOut }: { message: string; onLogOut: (
             <View style={{ flexDirection: "row", gap: 10, marginTop: 22, alignSelf: "stretch" }}>
               <Btn title="Stay" variant="outline" onPress={() => setOpen(false)} disabled={busy} style={{ flex: 1 }} />
               <Btn title="Log Out" icon={LogOut} variant="danger" loading={busy} onPress={logOut} style={{ flex: 1 }} />
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
+
+/** "Switch Account" row for Settings screens. Signs out and returns to login. */
+export function SwitchAccountItem({ onSwitch }: { onSwitch: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const switchAccount = async () => {
+    setBusy(true);
+    try {
+      // Use special sign-out that clears Google session
+      await api.signOutAndClearGoogle();
+    } catch (e) {
+      // Even if clearing Google session fails, still proceed with sign-out
+      await onSwitch();
+    } finally {
+      setBusy(false);
+      setOpen(false);
+    }
+  };
+
+  return (
+    <>
+      <View style={{ borderRadius: 18, overflow: "hidden", ...shadow }}>
+        <ListItem icon={Users} title="Switch Account" subtitle="Sign in with a different Google account" onPress={() => setOpen(true)} />
+      </View>
+
+      <Modal transparent visible={open} animationType="fade" onRequestClose={() => !busy && setOpen(false)}>
+        <Pressable
+          onPress={() => !busy && setOpen(false)}
+          accessibilityLabel="Cancel"
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", padding: 28 }}
+        >
+          <Pressable
+            onPress={() => undefined}
+            accessibilityViewIsModal
+            style={{ width: "100%", maxWidth: 360, borderRadius: 24, backgroundColor: T.white, padding: 22, alignItems: "center", ...dropShadow(12, 28, 0.25) }}
+          >
+            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: T.primaryLight, alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+              <Users size={28} color={T.primary} strokeWidth={2} />
+            </View>
+            <Text style={{ fontSize: 19, color: T.dark, fontFamily: FONT_BOLD, textAlign: "center" }}>Switch to another account?</Text>
+            <Text style={{ fontSize: 14, color: T.medium, fontFamily: FONT, textAlign: "center", lineHeight: 20, marginTop: 8 }}>
+              You'll be signed out and can choose a different Google account on the login screen.
+            </Text>
+            <View style={{ flexDirection: "row", gap: 10, marginTop: 22, alignSelf: "stretch" }}>
+              <Btn title="Cancel" variant="outline" onPress={() => setOpen(false)} disabled={busy} style={{ flex: 1 }} />
+              <Btn title="Switch" icon={Users} loading={busy} onPress={switchAccount} style={{ flex: 1 }} />
             </View>
           </Pressable>
         </Pressable>

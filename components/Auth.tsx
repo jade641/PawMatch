@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowLeft,
   ArrowRight,
@@ -42,7 +43,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   BRAND,
   DAVAO_DISTRICTS,
@@ -736,10 +736,11 @@ export function Login() {
   const signInWithGoogle = async () => {
     setSocialLoading(true);
     try {
-      await api.signInWithGoogle();
+      const success = await api.signInWithGoogle();
+      // If sign-in succeeded, the app will check profile_completed and show role selection if needed
+      if (!success) setSocialLoading(false);
     } catch (e) {
       showMessage("Sign in failed", api.errorMessage(e));
-    } finally {
       setSocialLoading(false);
     }
   };
@@ -1352,6 +1353,218 @@ export function ResetPassword() {
         <Text style={{ fontSize: 14, color: T.medium, fontFamily: FONT }}>
           Didn&apos;t get the email?{" "}
           <Text style={{ color: T.primary, fontFamily: FONT_BOLD }}>{resending ? "Sending…" : "Resend code"}</Text>
+        </Text>
+      </TouchableOpacity>
+    </AuthShell>
+  );
+}
+
+/* ── Google Sign-In Role Selection ──────────────────────────────── */
+export function SelectRole() {
+  const { navigate, refreshSession, switchPortal, showToast, session, signOut } = useApp();
+  const [role, setRole] = useState<"owner" | "verifier">("owner");
+  const [form, setForm] = useState({
+    district: DEFAULT_LOCATION as string,
+    phone: "",
+    verifierRole: "Licensed Veterinarian" as VerifierRole,
+    clinic: "",
+    licenseNumber: "",
+  });
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const [loading, setLoading] = useState(false);
+
+  const set = (key: keyof typeof form, value: string) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
+  };
+
+  const validate = () => {
+    const e: Record<string, string | undefined> = {};
+    const digits = form.phone.replace(/\D/g, "");
+    if (form.phone && (digits.length < 10 || digits.length > 13)) {
+      e.phone = "Enter a valid mobile number, e.g. 0917 123 4567";
+    }
+    if (role === "verifier") {
+      if (form.clinic.trim().length < 2) e.clinic = "Enter your clinic or kennel";
+      if (form.licenseNumber.trim().length < 3) e.licenseNumber = "Enter your PRC license or certification number";
+    }
+    setErrors(e);
+    return Object.values(e).every((v) => !v);
+  };
+
+  const submit = async () => {
+    if (!validate()) return;
+    setLoading(true);
+    try {
+      // Update the user profile with selected role and location
+      await api.updateMyProfile(
+        session?.user.full_name || "",
+        form.phone,
+        districtLocation(form.district)
+      );
+
+      // If veterinarian/breeder, add verifier profile
+      if (role === "verifier") {
+        await api.addVerifierProfile(form.verifierRole, form.clinic, form.licenseNumber);
+      }
+
+      await refreshSession();
+
+      if (role === "verifier") {
+        switchPortal("vet");
+        showToast("Profile created", "Your vet / breeder profile is pending review.", "success");
+      } else {
+        showToast("Welcome to PawMatch!", "Your profile has been set up successfully.", "success");
+      }
+
+      // Navigation will happen automatically via AppContext
+    } catch (e) {
+      showMessage("Profile setup failed", api.errorMessage(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <AuthShell
+      title="Complete Your Profile"
+      subtitle="Tell us a bit about yourself to get started with PawMatch."
+    >
+      {session?.user.email && (
+        <View style={{ backgroundColor: T.bg, borderRadius: 14, padding: 14, marginBottom: 20, flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: T.primary, alignItems: "center", justifyContent: "center" }}>
+            <User size={18} color="#fff" strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontSize: 13, color: T.medium, fontFamily: FONT }}>Signed in as</Text>
+            <Text style={{ fontSize: 14, color: T.dark, fontFamily: FONT_MEDIUM }}>{session.user.email}</Text>
+          </View>
+        </View>
+      )}
+
+      <SectionLabel>I am a</SectionLabel>
+      <View style={{ flexDirection: "row", gap: 12, marginBottom: 22 }}>
+        {(
+          [
+            { id: "owner", label: "Dog Owner", desc: "Find matches", Icon: PawPrint },
+            { id: "verifier", label: "Vet / Breeder", desc: "Verify records", Icon: Stethoscope },
+          ] as const
+        ).map(({ id, label, desc, Icon }) => {
+          const selected = role === id;
+          return (
+            <TouchableOpacity
+              key={id}
+              onPress={() => setRole(id)}
+              activeOpacity={0.85}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              style={{
+                flex: 1,
+                padding: 14,
+                borderRadius: 18,
+                borderWidth: 1.5,
+                borderColor: selected ? T.primary : T.border,
+                backgroundColor: selected ? T.primaryLight : T.white,
+              }}
+            >
+              <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+                <View
+                  style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 13,
+                    backgroundColor: selected ? T.primary : T.bg,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Icon size={20} color={selected ? "#fff" : T.medium} strokeWidth={2} />
+                </View>
+                <View
+                  style={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    borderWidth: 2,
+                    borderColor: selected ? T.primary : T.light,
+                    backgroundColor: selected ? T.primary : T.white,
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {selected && <Check size={12} color="#fff" strokeWidth={3.5} />}
+                </View>
+              </View>
+              <Text style={{ fontSize: 15, fontFamily: FONT_BOLD, color: selected ? T.primaryDark : T.dark }}>{label}</Text>
+              <Text style={{ fontSize: 12, fontFamily: FONT, color: T.medium, marginTop: 2 }}>{desc}</Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
+      <SectionLabel>Contact & Location</SectionLabel>
+      <AuthField
+        icon={Phone}
+        label="Phone Number (Optional)"
+        value={form.phone}
+        onChangeText={(v) => set("phone", v)}
+        placeholder="0917 123 4567"
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        error={errors.phone}
+      />
+
+      <SectionLabel>Location</SectionLabel>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
+        {[DEFAULT_LOCATION, ...DAVAO_DISTRICTS].map((d) => (
+          <Chip key={d} label={d} active={form.district === d} onPress={() => set("district", d)} />
+        ))}
+      </View>
+
+      {role === "verifier" && (
+        <View style={{ backgroundColor: T.primaryLight, borderRadius: 18, padding: 16, marginBottom: 18 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 14 }}>
+            <ShieldCheck size={18} color={T.primaryDark} strokeWidth={2.25} />
+            <Text style={{ fontSize: 14, color: T.primaryDark, fontFamily: FONT_BOLD }}>Professional details</Text>
+          </View>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+            {(["Licensed Veterinarian", "Certified Breeder"] as const).map((r) => (
+              <Chip key={r} label={r} active={form.verifierRole === r} onPress={() => set("verifierRole", r)} />
+            ))}
+          </View>
+          <AuthField
+            icon={Building2}
+            label="Clinic / Kennel"
+            value={form.clinic}
+            onChangeText={(v) => set("clinic", v)}
+            placeholder="e.g. Davao Animal Clinic"
+            error={errors.clinic}
+          />
+          <AuthField
+            icon={IdCard}
+            label="License / Certification No."
+            value={form.licenseNumber}
+            onChangeText={(v) => set("licenseNumber", v)}
+            placeholder="PRC license number"
+            autoCapitalize="characters"
+            error={errors.licenseNumber}
+          />
+          <Text style={{ fontSize: 12, color: T.primaryDark, fontFamily: FONT, lineHeight: 18 }}>
+            Verifier accounts are reviewed by the PawMatch team before you can receive documents to verify.
+          </Text>
+        </View>
+      )}
+
+      <AuthButton title="Continue" loading={loading} onPress={submit} />
+
+      <TouchableOpacity
+        onPress={signOut}
+        disabled={loading}
+        style={{ alignItems: "center", paddingVertical: 16, marginTop: 8 }}
+      >
+        <Text style={{ fontSize: 14, color: T.medium, fontFamily: FONT }}>
+          Wrong account?{" "}
+          <Text style={{ color: T.primary, fontFamily: FONT_BOLD }}>Sign in with different account</Text>
         </Text>
       </TouchableOpacity>
     </AuthShell>

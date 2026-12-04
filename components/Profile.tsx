@@ -17,16 +17,16 @@ import {
   HelpCircle,
   KeyRound,
   Lock,
-  Mars,
   MapPin,
+  Mars,
   MessageSquare,
   PawPrint,
   Plus,
   Ruler,
   Send,
   Settings,
-  Smile,
   ShieldCheck,
+  Smile,
   Star,
   Stethoscope,
   Trash2,
@@ -69,6 +69,7 @@ import {
   Card,
   confirmAction,
   CountBadge,
+  DarkModeToggle,
   DATA_DELETION_URL,
   DogImage,
   EmptyState,
@@ -79,9 +80,9 @@ import {
   HeroIconButton,
   InfoRow,
   ListItem,
+  Loading,
   LogOutItem,
   Notice,
-  Loading,
   openLink,
   PRIVACY_URL,
   ScoreBar,
@@ -92,11 +93,11 @@ import {
   SettingsProfileCard,
   showMessage,
   Stars,
-  DarkModeToggle,
+  SwitchAccountItem,
   Tag,
   TextLink,
   useThemeScrollRestore,
-  VeriBadge,
+  VeriBadge
 } from "./ui";
 
 /* ── Shared pieces ──────────────────────────────────────────────── */
@@ -1057,6 +1058,8 @@ export function OwnerSettings() {
             <ListItem icon={Lock} title="Privacy Policy" subtitle="What we collect and how it's used" onPress={() => openLink(PRIVACY_URL)} />
             <ListItem icon={Trash2} title="Delete Account & Data" subtitle="How to request deletion of your data" onPress={() => openLink(DATA_DELETION_URL)} last />
           </SettingsGroup>
+
+          <SwitchAccountItem onSwitch={signOut} />
 
           <LogOutItem message="You'll need to sign in again to see your dogs, matches and messages." onLogOut={signOut} />
 

@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { AdminPhotoDetail, AdminPhotos, AdminReportDetail, AdminReports, AdminRestricted, AdminVerifierDetail, AdminVerifiers } from "../components/Admin";
-import { BootScreen, ForgotPassword, Landing, Login, Register, ResetPassword, SetupRequired, SuspendedScreen, VerifyEmail } from "../components/Auth";
+import { BootScreen, ForgotPassword, Landing, Login, Register, ResetPassword, SelectRole, SetupRequired, SuspendedScreen, VerifyEmail } from "../components/Auth";
 import {
   ChangePasswordScreen,
   EditProfileScreen,
@@ -10,8 +10,8 @@ import {
 } from "../components/Community";
 import { ConversationScreen, RequestsScreen } from "../components/Conversation";
 import { FilterScreen, HomeScreen, MatchScreen } from "../components/Home";
-import { AddDog, DogProfile, EditDog, MatchProfileScreen, OwnerProfile, OwnerSettings, SendRequest } from "../components/Profile";
 import { PhotoVerificationScreen } from "../components/PhotoVerification";
+import { AddDog, DogProfile, EditDog, MatchProfileScreen, OwnerProfile, OwnerSettings, SendRequest } from "../components/Profile";
 import { BlockedUsersScreen } from "../components/Safety";
 import { Loading } from "../components/ui";
 import { AuditTrailScreen, VerifyChoose, VerifyStatus, VerifyUpload } from "../components/Verify";
@@ -19,9 +19,9 @@ import {
   VetDashboard,
   VetProfessionalDetails,
   VetProfile,
+  VetRecords,
   VetRequestDetail,
   VetRequests,
-  VetRecords,
   VetSettings,
 } from "../components/Veterinarian";
 import { isVetPortal, useApp } from "../contexts/AppContext";
@@ -38,6 +38,7 @@ const PUBLIC_SCREENS: Partial<Record<Screen, () => ReactNode>> = {
   "forgot-password": () => <ForgotPassword />,
   "reset-password": () => <ResetPassword />,
   "verify-email": () => <VerifyEmail />,
+  "select-role": () => <SelectRole />,
 };
 
 const OWNER_SCREENS: Partial<Record<Screen, () => ReactNode>> = {

@@ -1,7 +1,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { File as ExpoFile } from "expo-file-system";
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { File as ExpoFile } from "expo-file-system";
 import { Platform } from "react-native";
 import { supabase } from "../lib/supabase";
 import type {
@@ -78,7 +78,7 @@ function friendlyMessage(error: unknown): string {
   return message;
 }
 
-export class ApiError extends Error {}
+export class ApiError extends Error { }
 
 function fail(error: unknown): never {
   throw new ApiError(friendlyMessage(error));
@@ -157,7 +157,7 @@ export async function signUp(input: SignUpInput): Promise<{ needsConfirmation: b
     if (error.status === 504 || /timeout|timed out|error sending confirmation/i.test(error.message ?? "")) {
       fail(
         "We couldn't send your confirmation email, so the account wasn't created. Please try again later. " +
-          "(Admins: check the SMTP settings in Supabase → Authentication → Emails.)",
+        "(Admins: check the SMTP settings in Supabase → Authentication → Emails.)",
       );
     }
     fail(error);
@@ -204,6 +204,27 @@ export async function signOut() {
   if (error) fail(error);
 }
 
+/** Sign out and clear Google authentication, forcing account selection on next sign-in. */
+export async function signOutAndClearGoogle() {
+  // First sign out from Supabase
+  await signOut();
+
+  // Clear Google session by opening a logout URL
+  // This ensures Google shows account picker on next sign-in
+  if (Platform.OS !== "web") {
+    try {
+      // Google's logout URL - this clears the Google session in the browser
+      await WebBrowser.openAuthSessionAsync(
+        "https://accounts.google.com/Logout",
+        Linking.createURL("auth-callback")
+      );
+    } catch {
+      // Logout page may not redirect properly, but that's okay
+      // The important part is opening it clears the session
+    }
+  }
+}
+
 export async function sendPasswordReset(email: string) {
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase());
   if (error) fail(error);
@@ -247,14 +268,19 @@ export async function signInWithGoogle(): Promise<boolean> {
   if (!(await isGoogleEnabled())) {
     fail(
       "Google sign-in isn't available yet. Please use your email and password. " +
-        "(Admins: enable the provider in Supabase → Authentication → Sign In / Providers.)",
+      "(Admins: enable the provider in Supabase → Authentication → Sign In / Providers.)",
     );
   }
 
   if (Platform.OS === "web") {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: window.location.origin },
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: {
+          prompt: "select_account", // Force Google account picker
+        },
+      },
     });
     if (error) fail(error);
     return true;
@@ -267,7 +293,13 @@ export async function signInWithGoogle(): Promise<boolean> {
   if (__DEV__) console.log("[auth] OAuth redirect URL:", redirectTo);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo, skipBrowserRedirect: true },
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      queryParams: {
+        prompt: "select_account", // Force Google account picker
+      },
+    },
   });
   if (error) fail(error);
 

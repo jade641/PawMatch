@@ -40,6 +40,10 @@ export function isVetPortal(session: Session, portal: Portal) {
 }
 
 export function homeScreenFor(session: Session, portal: Portal = "owner"): Screen {
+  // If profile is not completed (Google sign-in), show role selection screen
+  if (!session.user.profile_completed) {
+    return "select-role";
+  }
   return isVetPortal(session, portal) ? "vet-dashboard" : "home";
 }
 
