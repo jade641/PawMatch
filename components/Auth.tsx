@@ -45,19 +45,18 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   BRAND,
-  DAVAO_DISTRICTS,
   DEFAULT_LOCATION,
   districtLocation,
   dropShadow,
   FONT,
   FONT_BOLD,
   FONT_MEDIUM,
-  T,
+  T
 } from "../constants/theme";
 import { homeScreenFor, useApp } from "../contexts/AppContext";
 import * as api from "../services/api";
 import type { VerifierRole } from "../types";
-import { BrandLogo, Btn, Chip, ErrorView, Field, showMessage } from "./ui";
+import { BrandLogo, Btn, Chip, ErrorView, Field, LocationDropdown, showMessage } from "./ui";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -1041,12 +1040,7 @@ export function Register() {
       {strength && !errors.password && <StrengthMeter strength={strength} />}
       <AuthField icon={Lock} label="Confirm Password" value={form.confirm} onChangeText={(v) => set("confirm", v)} placeholder="Re-enter your password" secure autoComplete="new-password" error={errors.confirm} />
 
-      <SectionLabel>Location</SectionLabel>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
-        {[DEFAULT_LOCATION, ...DAVAO_DISTRICTS].map((d) => (
-          <Chip key={d} label={d} active={form.district === d} onPress={() => set("district", d)} />
-        ))}
-      </View>
+      <LocationDropdown value={form.district} onChange={(v) => set("district", v)} error={errors.district} />
 
       {role === "verifier" && (
         <View style={{ backgroundColor: T.primaryLight, borderRadius: 18, padding: 16, marginBottom: 18 }}>
@@ -1514,12 +1508,7 @@ export function SelectRole() {
         error={errors.phone}
       />
 
-      <SectionLabel>Location</SectionLabel>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 20 }}>
-        {[DEFAULT_LOCATION, ...DAVAO_DISTRICTS].map((d) => (
-          <Chip key={d} label={d} active={form.district === d} onPress={() => set("district", d)} />
-        ))}
-      </View>
+      <LocationDropdown value={form.district} onChange={(v) => set("district", v)} error={errors.district} />
 
       {role === "verifier" && (
         <View style={{ backgroundColor: T.primaryLight, borderRadius: 18, padding: 16, marginBottom: 18 }}>

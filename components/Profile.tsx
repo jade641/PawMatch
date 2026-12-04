@@ -1059,7 +1059,7 @@ export function OwnerSettings() {
             <ListItem icon={Trash2} title="Delete Account & Data" subtitle="How to request deletion of your data" onPress={() => openLink(DATA_DELETION_URL)} last />
           </SettingsGroup>
 
-          <SwitchAccountItem onSwitch={signOut} />
+          <SwitchAccountItem />
 
           <LogOutItem message="You'll need to sign in again to see your dogs, matches and messages." onLogOut={signOut} />
 

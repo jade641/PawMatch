@@ -204,25 +204,15 @@ export async function signOut() {
   if (error) fail(error);
 }
 
-/** Sign out and clear Google authentication, forcing account selection on next sign-in. */
+/** Sign out and prepare for account switching. */
 export async function signOutAndClearGoogle() {
-  // First sign out from Supabase
-  await signOut();
+  // Sign out from Supabase - this is all we need
+  const { error } = await supabase.auth.signOut();
+  if (error) fail(error);
 
-  // Clear Google session by opening a logout URL
-  // This ensures Google shows account picker on next sign-in
-  if (Platform.OS !== "web") {
-    try {
-      // Google's logout URL - this clears the Google session in the browser
-      await WebBrowser.openAuthSessionAsync(
-        "https://accounts.google.com/Logout",
-        Linking.createURL("auth-callback")
-      );
-    } catch {
-      // Logout page may not redirect properly, but that's okay
-      // The important part is opening it clears the session
-    }
-  }
+  // The 'prompt: select_account' parameter in signInWithGoogle()
+  // will force Google to show the account picker on next sign-in
+  // No need to open logout URL which causes redirect issues
 }
 
 export async function sendPasswordReset(email: string) {

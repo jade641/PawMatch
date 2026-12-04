@@ -121,17 +121,42 @@ export const shadow = dropShadow(2, 8, 0.08);
 
 /* ── Localisation: Davao City districts ────────────────────────── */
 export const DAVAO_DISTRICTS = [
-  "Poblacion",
-  "Talomo",
-  "Agdao",
-  "Buhangin",
-  "Bunawan",
-  "Paquibato",
-  "Baguio",
-  "Calinan",
-  "Marilog",
-  "Toril",
-  "Tugbok",
+  // Poblacion District (numbered barangays)
+  "1-A", "2-A", "3-A", "4-A", "5-A", "6-A", "7-A", "8-A", "9-A", "10-A",
+  "11-B", "12-B", "13-B", "14-B", "15-B", "16-B", "17-B", "18-B", "19-B", "20-B",
+  "21-C", "22-C", "23-C", "24-C", "25-C", "26-C", "27-C", "28-C", "29-C", "30-C",
+  "31-D", "32-D", "33-D", "34-D", "35-D", "36-D", "37-D", "38-D", "39-D", "40-D",
+
+  // Other Barangays (alphabetically)
+  "Acacia", "Agdao", "Alambre", "Alejandra Navarro", "Alfonso Angliongto Sr.",
+  "Angalan", "Atan-awe", "Baganihan", "Bago Aplaya", "Bago Gallera",
+  "Bago Oshiro", "Baguio", "Balengaeng", "Baliok", "Bangkas Heights",
+  "Bantol", "Baracatan", "Bato", "Bayabas", "Biao Escuela",
+  "Biao Guianga", "Biao Joaquin", "Binugao", "Bucana", "Buda",
+  "Buhangin", "Bunawan", "Cabantian", "Cadalian", "Calinan",
+  "Callawa", "Camansi", "Carmen", "Catalunan Grande", "Catalunan Pequeño",
+  "Catigan", "Cawayan", "Centro", "Colosas", "Communal",
+  "Crossing Bayabas", "Dacudao", "Dalag", "Dalagdag", "Daliao",
+  "Daliaon Plantation", "Datu Salumay", "Dominga", "Dumoy", "Eden",
+  "Fatima", "Gatungan", "Gov. Paciano Bangoy", "Gov. Vicente Duterte", "Gumalang",
+  "Gumitan", "Ilang", "Inayangan", "Indangan", "Kap. Tomas Monteverde, Sr.",
+  "Kilate", "Lacson", "Lamanan", "Lampianao", "Langub",
+  "Lapu-lapu", "Leon Garcia, Sr.", "Lizada", "Los Amigos", "Lubogan",
+  "Lumiad", "Ma-a", "Mabuhay", "Magsaysay", "Magtuod",
+  "Mahayag", "Malabog", "Malagos", "Malamba", "Manambulan",
+  "Mandug", "Manuel Guianga", "Mapula", "Marapangi", "Marilog",
+  "Matina Aplaya", "Matina Biao", "Matina Crossing", "Matina Pangi", "Megkawayan",
+  "Mintal", "Mudiang", "Mulig", "New Carmen", "New Valencia",
+  "Pampanga", "Panacan", "Panalum", "Pandaitan", "Pangyan",
+  "Paquibato", "Paradise Embak", "Rafael Castillo", "Riverside", "Salapawan",
+  "Salaysay", "Saloy", "San Antonio", "San Isidro", "Santo Niño",
+  "Sasa", "Sibulan", "Sirawan", "Sirib", "Suawan",
+  "Subasta", "Sumimao", "Tacunan", "Tagakpan", "Tagluno",
+  "Tagurano", "Talandang", "Talomo", "Talomo River", "Tamayong",
+  "Tambobong", "Tamugan", "Tapak", "Tawan-tawan", "Tibuloy",
+  "Tibungco", "Tigatto", "Toril", "Tugbok", "Tungakalan",
+  "Ubalde", "Ula", "Vicente Hizon Sr.", "Waan", "Wangan",
+  "Wilfredo Aquino", "Wines",
 ] as const;
 
 export const DEFAULT_LOCATION = "Davao City";

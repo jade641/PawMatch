@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
 import * as WebBrowser from "expo-web-browser";
-import { AlertCircle, ArrowLeft, ChevronRight, Eye, EyeOff, LogOut, Moon, PawPrint, ShieldCheck, Star, Sun, Users } from "lucide-react-native";
+import { AlertCircle, ArrowLeft, Check, ChevronRight, Eye, EyeOff, LogOut, MapPin, Moon, PawPrint, ShieldCheck, Star, Sun, Users } from "lucide-react-native";
 import { type ComponentType, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -23,11 +23,110 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BRAND, dropShadow, FONT, FONT_BOLD, FONT_MEDIUM, initials, shadow, T, type Tone } from "../constants/theme";
+import { BRAND, DAVAO_DISTRICTS, DEFAULT_LOCATION, dropShadow, FONT, FONT_BOLD, FONT_MEDIUM, initials, shadow, T, type Tone } from "../constants/theme";
 import { useThemePreference } from "../contexts/ThemeContext";
 import * as api from "../services/api";
 
 type IconType = ComponentType<{ size?: number; color?: string; strokeWidth?: number; fill?: string }>;
+
+/** Location dropdown selector */
+export function LocationDropdown({
+  value,
+  onChange,
+  error
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const locations = [DEFAULT_LOCATION, ...DAVAO_DISTRICTS];
+
+  return (
+    <>
+      <View style={{ marginBottom: 16 }}>
+        <Text style={{ fontSize: 13, color: T.dark, marginBottom: 8, fontFamily: FONT_MEDIUM }}>District / Barangay</Text>
+        <TouchableOpacity
+          onPress={() => setOpen(true)}
+          activeOpacity={0.7}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            height: 54,
+            paddingHorizontal: 14,
+            borderRadius: 14,
+            borderWidth: 1.5,
+            borderColor: error ? T.error : T.border,
+            backgroundColor: T.inputBg,
+          }}
+        >
+          <MapPin size={20} color={error ? T.error : T.medium} strokeWidth={2} />
+          <Text style={{ flex: 1, fontSize: 15, color: value ? T.dark : T.light, fontFamily: FONT }}>
+            {value || "Select your location"}
+          </Text>
+          <ChevronRight size={20} color={T.medium} strokeWidth={2} style={{ transform: [{ rotate: "90deg" }] }} />
+        </TouchableOpacity>
+        {error ? (
+          <Text style={{ fontSize: 12, color: T.error, marginTop: 6, fontFamily: FONT }}>{error}</Text>
+        ) : (
+          <Text style={{ fontSize: 12, color: T.medium, marginTop: 6, fontFamily: FONT }}>Choose your district or barangay in Davao City</Text>
+        )}
+      </View>
+
+      <Modal visible={open} transparent animationType="slide" onRequestClose={() => setOpen(false)}>
+        <Pressable
+          onPress={() => setOpen(false)}
+          style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "flex-end" }}
+        >
+          <Pressable
+            onPress={() => undefined}
+            style={{
+              backgroundColor: T.white,
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+              paddingTop: 20,
+              paddingBottom: Platform.OS === "ios" ? 40 : 20,
+              maxHeight: "70%",
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 20, marginBottom: 16 }}>
+              <Text style={{ fontSize: 19, fontFamily: FONT_BOLD, color: T.dark }}>Select Location</Text>
+              <TouchableOpacity onPress={() => setOpen(false)} hitSlop={8}>
+                <Text style={{ fontSize: 16, fontFamily: FONT_BOLD, color: T.primary }}>Done</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView>
+              {locations.map((location) => (
+                <TouchableOpacity
+                  key={location}
+                  onPress={() => {
+                    onChange(location);
+                    setOpen(false);
+                  }}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 16,
+                    paddingHorizontal: 20,
+                    borderBottomWidth: 1,
+                    borderBottomColor: T.border,
+                  }}
+                >
+                  <Text style={{ fontSize: 16, fontFamily: value === location ? FONT_BOLD : FONT, color: value === location ? T.primary : T.dark }}>
+                    {location}
+                  </Text>
+                  {value === location && <Check size={20} color={T.primary} strokeWidth={2.5} />}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </>
+  );
+}
 
 /* ── Dialogs that also work on web ──────────────────────────────── */
 export function showMessage(title: string, message?: string) {
@@ -975,19 +1074,22 @@ export function LogOutItem({ message, onLogOut }: { message: string; onLogOut: (
   );
 }
 
-/** "Switch Account" row for Settings screens. Signs out and returns to login. */
-export function SwitchAccountItem({ onSwitch }: { onSwitch: () => Promise<void> }) {
+/** "Switch Account" row for Settings screens. Signs out and immediately opens Google account picker. */
+export function SwitchAccountItem() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const switchAccount = async () => {
     setBusy(true);
     try {
-      // Use special sign-out that clears Google session
+      // Clear current Google session and sign out
       await api.signOutAndClearGoogle();
+
+      // The app will automatically redirect to login screen
+      // The 'prompt: select_account' parameter we added to signInWithGoogle
+      // will ensure Google shows the account picker when user clicks the button
     } catch (e) {
-      // Even if clearing Google session fails, still proceed with sign-out
-      await onSwitch();
+      console.error("Switch account error:", e);
     } finally {
       setBusy(false);
       setOpen(false);
@@ -1016,7 +1118,7 @@ export function SwitchAccountItem({ onSwitch }: { onSwitch: () => Promise<void> 
             </View>
             <Text style={{ fontSize: 19, color: T.dark, fontFamily: FONT_BOLD, textAlign: "center" }}>Switch to another account?</Text>
             <Text style={{ fontSize: 14, color: T.medium, fontFamily: FONT, textAlign: "center", lineHeight: 20, marginTop: 8 }}>
-              You'll be signed out and can choose a different Google account on the login screen.
+              Your Google session will be cleared. Click "Continue with Google" on the next screen to choose a different account.
             </Text>
             <View style={{ flexDirection: "row", gap: 10, marginTop: 22, alignSelf: "stretch" }}>
               <Btn title="Cancel" variant="outline" onPress={() => setOpen(false)} disabled={busy} style={{ flex: 1 }} />
